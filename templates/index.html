@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/google-cloud.png">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Pulse</h1>
+                    <p>Live BigQuery Release Feed</p>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="header-controls">
+                <button id="btn-refresh" class="btn btn-primary btn-refresh">
+                    <span class="btn-icon">
+                        <svg class="spinner-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4.01 7.58 4.01 12C4.01 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    <span class="btn-text">Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filters Section -->
+        <div class="filters-container">
+            <div class="filter-label">Filter Updates:</div>
+            <div class="filter-chips">
+                <button class="chip active" data-filter="all">All Updates <span class="badge count-all">0</span></button>
+                <button class="chip" data-filter="Feature">Features <span class="badge count-feature">0</span></button>
+                <button class="chip" data-filter="Announcement">Announcements <span class="badge count-announcement">0</span></button>
+                <button class="chip" data-filter="Issue">Issues & Fixes <span class="badge count-issue">0</span></button>
+                <button class="chip" data-filter="Other">Others <span class="badge count-other">0</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <main class="main-content">
+            <!-- Loading State -->
+            <div id="loading-state" class="state-container">
+                <div class="loading-pulse">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+                <h3>Fetching release notes from Google Cloud...</h3>
+                <p>Parsing feed structure and formatting entries</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="state-container hidden">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="empty-icon">
+                    <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
+                </svg>
+                <h3>No Release Notes Found</h3>
+                <p>We couldn't retrieve any updates. Please verify your connection or try again.</p>
+                <button id="btn-empty-retry" class="btn btn-secondary">Retry Now</button>
+            </div>
+
+            <!-- Feed Container -->
+            <div id="feed-container" class="feed-grid hidden">
+                <!-- Cards injected here via JS -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>&copy; 2026 BigQuery Release Pulse. Built with Flask, Vanilla CSS &amp; JavaScript.</p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal (Overlay) -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <svg class="x-logo" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <h2>Tweet this Update</h2>
+                </div>
+                <button class="btn-close-modal" id="btn-close-modal">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="original-note-preview">
+                    <div class="preview-tag-date">
+                        <span class="preview-badge" id="preview-badge">Feature</span>
+                        <span class="preview-date" id="preview-date">June 17, 2026</span>
+                    </div>
+                    <p class="preview-text" id="preview-original-text"></p>
+                </div>
+                <div class="composer-container">
+                    <label for="tweet-textarea">Compose your post:</label>
+                    <textarea id="tweet-textarea" rows="5" placeholder="What's happening?"></textarea>
+                    <div class="composer-footer">
+                        <div class="char-counter">
+                            <svg class="progress-ring" width="30" height="30">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="transparent" r="12" cx="15" cy="15"/>
+                                <circle class="progress-ring__circle" stroke="var(--primary-color)" stroke-width="3" fill="transparent" r="12" cx="15" cy="15"/>
+                            </svg>
+                            <span id="char-count-text">280</span>
+                        </div>
+                        <button id="btn-share-tweet" class="btn btn-tweet-post">
+                            <span>Post to X</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+    <!-- Application JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
